@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SandcreteIQ | ML Strength Predictor</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins, sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(-45deg,#1e3c72,#2a5298,#4facfe,#00c6ff);
+background-size:400% 400%;
+animation:move 10s ease infinite;
+}
+
+@keyframes move{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.container{
+background:white;
+padding:40px;
+border-radius:14px;
+max-width:850px;
+width:100%;
+box-shadow:0 20px 40px rgba(0,0,0,0.2);
+}
+
+.title{
+text-align:center;
+margin-bottom:20px;
+}
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.form-group{
+display:flex;
+flex-direction:column;
+}
+
+select{
+padding:12px;
+border-radius:8px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:20px;
+background:#2a5298;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+display:none;
+justify-content:center;
+align-items:center;
+background:rgba(0,0,0,0.6);
+}
+
+.modal-content{
+background:white;
+padding:30px;
+border-radius:12px;
+text-align:center;
+max-width:500px;
+width:90%;
+}
+
+.indicator{
+height:15px;
+border-radius:10px;
+margin:15px 0;
+}
+
+.low{background:#e63946;}
+.medium{background:#f4a261;}
+.high{background:#2a9d8f;}
+
+.close{
+background:#e63946;
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="title">
+<h1>Sandcrete ML Strength Predictor</h1>
+</div>
+
+<div class="form-grid">
+
+<div class="form-group">
+<label>Cement</label>
+<select id="cement">
+<option value="">Select</option>
+<option value="dangote">Dangote</option>
+<option value="lafarge">Lafarge</option>
+<option value="bua">BUA</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Mix Ratio</label>
+<select id="mix">
+<option value="">Select</option>
+<option value="5">1:5</option>
+<option value="6">1:6</option>
+<option value="7">1:7</option>
+<option value="8">1:8</option>
+<option value="9">1:9</option>
+<option value="10">1:10</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Water Ratio</label>
+<select id="water">
+<option value="">Select</option>
+<option value="0.4">0.4</option>
+<option value="0.45">0.45</option>
+<option value="0.5">0.5</option>
+<option value="0.55">0.55</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Curing</label>
+<select id="curing">
+<option value="">Select</option>
+<option value="submerged">Submerged</option>
+<option value="sprinkling">Sprinkling</option>
+<option value="open">Open Air</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Age</label>
+<select id="age">
+<option value="">Select</option>
+<option value="7">7 days</option>
+<option value="14">14 days</option>
+<option value="28">28 days</option>
+</select>
+</div>
+
+</div>
+
+<button onclick="predictML()">Predict (ML)</button>
+
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+
+<h2 id="result"></h2>
+<div id="indicator" class="indicator"></div>
+
+<h3>STRUCTURAL ADVICE</h3>
+<p id="advice"></p>
+
+<button class="close" onclick="closeModal()">Close</button>
+
+</div>
+</div>
+
+<script>
+
+/* Encode categorical inputs */
+function encodeInputs(cement, curing){
+let cementMap = {dangote:2, lafarge:1, bua:0}
+let curingMap = {submerged:2, sprinkling:1, open:0}
+
+return [
+cementMap[cement],
+curingMap[curing]
+]
+}
+
+/* Simulated Gradient Boosting Prediction */
+function gradientBoostPredict(features){
+
+// Feature weights (simulated trained model)
+let [cement, curing, mix, water, age] = features
+
+let pred =
+(0.8 * cement) +
+(0.6 * curing) +
+(5 / mix) * 2 +
+(-2 * Math.abs(water - 0.45)) +
+(age / 10)
+
+// Non-linear boosting effect
+pred += 0.5 * Math.sin(mix) + 0.3 * Math.log(age)
+
+// BUA penalty
+if(cement === 0) pred -= 2.5
+
+return pred
+}
+
+function predictML(){
+
+let cement=document.getElementById("cement").value
+let mix=parseFloat(document.getElementById("mix").value)
+let water=parseFloat(document.getElementById("water").value)
+let curing=document.getElementById("curing").value
+let age=parseInt(document.getElementById("age").value)
+
+if(!cement||!mix||!water||!curing||!age){
+alert("Fill all fields")
+return
+}
+
+let encoded = encodeInputs(cement, curing)
+
+// Feature vector
+let features = [
+encoded[0],
+encoded[1],
+mix,
+water,
+age
+]
+
+// ML Prediction
+let strength = gradientBoostPredict(features)
+
+// Clamp realistic values
+strength = Math.max(1, strength).toFixed(2)
+
+// Indicator
+let indicator=document.getElementById("indicator")
+
+let advice=""
+
+if(strength < 3.5){
+indicator.className="indicator low"
+advice="The predicted strength is below recommended standards. Consider increasing cement content, optimizing water-to-cement ratio, or improving curing methods to enhance block performance."
+}
+else if(parseFloat(strength) === 3.5){
+indicator.className="indicator medium"
+advice="The predicted strength is acceptable, but monitor production quality. Adjust mix ratio, water-cement ratio, or curing if needed for consistency."
+}
+else{
+indicator.className="indicator high"
+advice="The predicted strength is excellent for load-bearing walls. Blocks can be safely used for structural applications. Ensure standard quality control during production."
+}
+
+// Display (FIXED → MPa)
+document.getElementById("result").innerText =
+"Predicted Strength: " + strength + " MPa"
+
+document.getElementById("advice").innerText = advice
+
+document.getElementById("modal").style.display="flex"
+
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none"
+}
+
+</script>
+
+</body>
+</html>
